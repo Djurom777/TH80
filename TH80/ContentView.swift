@@ -8,14 +8,54 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var showingOnboarding = false
+    @State private var selectedTab = 0
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        ZStack {
+            if showingOnboarding {
+                OnboardingView(isPresented: $showingOnboarding)
+                    .transition(.opacity)
+            } else {
+                mainAppView
+            }
         }
-        .padding()
+        .onAppear {
+            checkOnboardingStatus()
+        }
+        .animation(.easeInOut(duration: 0.5), value: showingOnboarding)
+    }
+    
+    private var mainAppView: some View {
+        TabView(selection: $selectedTab) {
+            ScheduleView()
+                .tabItem {
+                    Image(systemName: "calendar")
+                    Text("Schedule")
+                }
+                .tag(0)
+            
+            StatsView()
+                .tabItem {
+                    Image(systemName: "chart.bar.fill")
+                    Text("Statistics")
+                }
+                .tag(1)
+            
+            SettingsView()
+                .tabItem {
+                    Image(systemName: "gear")
+                    Text("Settings")
+                }
+                .tag(2)
+        }
+        .accentColor(.primaryTeal)
+        .preferredColorScheme(.dark)
+        .background(Color.deepOcean.ignoresSafeArea())
+    }
+    
+    private func checkOnboardingStatus() {
+        showingOnboarding = !StorageService.shared.isOnboardingCompleted()
     }
 }
 
